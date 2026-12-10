@@ -2,6 +2,7 @@ import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { hasRegisteredOnDevice } from '../../services/api';
 import { Button } from '../common/Button';
 import { BrandLogo } from './BrandLogo';
 
@@ -15,6 +16,7 @@ const NAV_LINKS = [
 export function Navbar() {
   const { isAuthenticated } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const startHref = hasRegisteredOnDevice() ? '/login' : '/register';
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-sm">
@@ -47,7 +49,7 @@ export function Navbar() {
                   Sign In
                 </Button>
               </Link>
-              <Link to="/register">
+              <Link to={startHref}>
                 <Button variant="primary" size="md">
                   Get Started
                 </Button>
@@ -95,7 +97,7 @@ export function Navbar() {
                     Sign In
                   </Button>
                 </Link>
-                <Link to="/register" onClick={() => setMobileOpen(false)}>
+                <Link to={startHref} onClick={() => setMobileOpen(false)}>
                   <Button variant="primary" className="w-full">
                     Get Started
                   </Button>

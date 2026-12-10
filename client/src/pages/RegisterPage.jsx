@@ -1,21 +1,29 @@
 import { AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '../components/common/Button';
 import { Card } from '../components/common/Card';
 import { Input } from '../components/common/Input';
 import { BrandLogo } from '../components/layout/BrandLogo';
 import { useAuth } from '../context/AuthContext';
-import { extractApiError } from '../services/api';
+import {
+  extractApiError,
+  hasRegisteredOnDevice,
+  markRegisteredOnDevice,
+} from '../services/api';
 
 export function RegisterPage() {
   const { register: registerUser } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [serverError, setServerError] = useState('');
+
+  const intentFrom =
+    searchParams.get('intent') === 'analyze' ? { pathname: '/dashboard/upload' } : undefined;
 
   const {
     register,
@@ -34,23 +42,59 @@ export function RegisterPage() {
     },
   });
 
+  if (hasRegisteredOnDevice() && !location.state?.allowRegister) {
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{
+          ...(intentFrom ? { from: intentFrom } : {}),
+          notice: 'Welcome back! Please sign in with your registered account.',
+          noticeType: 'info',
+        }}
+      />
+    );
+  }
+
   const passwordValue = watch('password');
 
   const onSubmit = async (values) => {
     setServerError('');
+    const trimmedEmail = values.email.trim();
     try {
       await registerUser({
         name: values.name.trim(),
-        email: values.email.trim(),
+        email: trimmedEmail,
         password: values.password,
         experienceLevel: values.experienceLevel,
         targetRole: values.targetRole.trim(),
       });
 
-      const nextPath = searchParams.get('intent') === 'analyze' ? '/dashboard/upload' : '/dashboard';
-      navigate(nextPath, { replace: true });
+      navigate('/login', {
+        replace: true,
+        state: {
+          email: trimmedEmail,
+          notice:
+            'Account created successfully! Please sign in with your email and password to verify your account.',
+          noticeType: 'success',
+          ...(intentFrom ? { from: intentFrom } : {}),
+        },
+      });
     } catch (error) {
       const parsed = extractApiError(error, 'Unable to create account. Please try again.');
+      if (parsed.status === 409) {
+        markRegisteredOnDevice();
+        navigate('/login', {
+          replace: true,
+          state: {
+            email: trimmedEmail,
+            notice: 'This email is already registered. Please sign in to continue.',
+            noticeType: 'info',
+            ...(intentFrom ? { from: intentFrom } : {}),
+          },
+        });
+        return;
+      }
       if (parsed.errors) {
         Object.entries(parsed.errors).forEach(([field, msg]) => {
           setError(field, { type: 'server', message: msg });

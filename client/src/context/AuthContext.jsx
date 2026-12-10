@@ -1,5 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { getStoredToken, setStoredToken } from '../services/api';
+import {
+  clearRegisteredOnDevice,
+  getStoredToken,
+  markRegisteredOnDevice,
+  setStoredToken,
+} from '../services/api';
 import * as authService from '../services/authService';
 
 const AuthContext = createContext(null);
@@ -43,14 +48,14 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (credentials) => {
     const { user: signedInUser, token } = await authService.loginAccount(credentials);
     setStoredToken(token);
+    markRegisteredOnDevice();
     setUser(signedInUser);
     return signedInUser;
   }, []);
 
   const register = useCallback(async (payload) => {
-    const { user: newUser, token } = await authService.registerAccount(payload);
-    setStoredToken(token);
-    setUser(newUser);
+    const { user: newUser } = await authService.registerAccount(payload);
+    markRegisteredOnDevice();
     return newUser;
   }, []);
 
@@ -76,6 +81,7 @@ export function AuthProvider({ children }) {
   const deleteAccount = useCallback(async (password) => {
     const result = await authService.deleteUserAccount(password);
     setStoredToken(null);
+    clearRegisteredOnDevice();
     setUser(null);
     return result;
   }, []);

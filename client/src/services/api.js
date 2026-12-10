@@ -1,6 +1,19 @@
 import axios from 'axios';
 
 const TOKEN_KEY = 'resumate_token';
+const REGISTERED_FLAG_KEY = 'resumate_has_registered';
+
+export function hasRegisteredOnDevice() {
+  return localStorage.getItem(REGISTERED_FLAG_KEY) === 'true';
+}
+
+export function markRegisteredOnDevice() {
+  localStorage.setItem(REGISTERED_FLAG_KEY, 'true');
+}
+
+export function clearRegisteredOnDevice() {
+  localStorage.removeItem(REGISTERED_FLAG_KEY);
+}
 
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api',

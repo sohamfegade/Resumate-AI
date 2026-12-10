@@ -29,6 +29,7 @@ import { Card } from '../components/common/Card';
 import { Footer } from '../components/layout/Footer';
 import { Navbar } from '../components/layout/Navbar';
 import { useAuth } from '../context/AuthContext';
+import { hasRegisteredOnDevice } from '../services/api';
 
 const PREVIEW_SCORES = [
   { metric: 'ATS Format', score: 92 },
@@ -132,9 +133,16 @@ const FAQS = [
 export function LandingPage() {
   const { isAuthenticated } = useAuth();
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
+  const hasAccount = hasRegisteredOnDevice();
 
-  const primaryHref = isAuthenticated ? '/dashboard' : '/register';
-  const analyzeHref = isAuthenticated ? '/dashboard/upload' : '/register?intent=analyze';
+  const primaryHref = isAuthenticated ? '/dashboard' : hasAccount ? '/login' : '/register';
+  const analyzeHref = isAuthenticated
+    ? '/dashboard/upload'
+    : hasAccount
+    ? '/login'
+    : '/register?intent=analyze';
+  const analyzeState =
+    !isAuthenticated && hasAccount ? { from: { pathname: '/dashboard/upload' } } : undefined;
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
@@ -163,7 +171,7 @@ export function LandingPage() {
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Button>
                 </Link>
-                <Link to={analyzeHref} className="w-full sm:w-auto">
+                <Link to={analyzeHref} state={analyzeState} className="w-full sm:w-auto">
                   <Button variant="secondary" size="lg" className="w-full sm:w-auto">
                     <FileSearch className="h-4 w-4 text-navy-800" aria-hidden="true" />
                     <span>Analyze My Resume</span>
@@ -503,7 +511,7 @@ export function LandingPage() {
                     Get Started
                   </Button>
                 </Link>
-                <Link to={analyzeHref}>
+                <Link to={analyzeHref} state={analyzeState}>
                   <Button variant="secondary" size="lg">
                     Analyze My Resume
                   </Button>

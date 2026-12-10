@@ -1,4 +1,4 @@
-import { AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Info } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -17,6 +17,9 @@ export function LoginPage() {
   const [serverError, setServerError] = useState('');
 
   const redirectTo = location.state?.from?.pathname || '/dashboard';
+  const noticeMessage = location.state?.notice || '';
+  const noticeType = location.state?.noticeType || 'info';
+  const prefilledEmail = location.state?.email || '';
 
   const {
     register,
@@ -24,7 +27,7 @@ export function LoginPage() {
     formState: { errors, isSubmitting },
   } = useForm({
     defaultValues: {
-      email: '',
+      email: prefilledEmail,
       password: '',
     },
   });
@@ -59,6 +62,24 @@ export function LoginPage() {
         </div>
 
         <Card className="p-6 sm:p-8">
+          {noticeMessage && !serverError && (
+            <div
+              className={`mb-5 flex items-start gap-2.5 rounded-lg border p-3.5 text-sm ${
+                noticeType === 'success'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                  : 'border-blue-200 bg-blue-50 text-navy-900'
+              }`}
+              role="status"
+            >
+              {noticeType === 'success' ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600" aria-hidden="true" />
+              ) : (
+                <Info className="h-4 w-4 shrink-0 mt-0.5 text-blue-700" aria-hidden="true" />
+              )}
+              <span>{noticeMessage}</span>
+            </div>
+          )}
+
           {serverError && (
             <div
               className="mb-5 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3.5 text-sm text-red-700"
@@ -113,7 +134,11 @@ export function LoginPage() {
 
           <p className="mt-6 text-center text-sm text-slate-600">
             Don&apos;t have an account?{' '}
-            <Link to="/register" className="font-semibold text-blue-700 hover:text-blue-800">
+            <Link
+              to="/register"
+              state={{ allowRegister: true }}
+              className="font-semibold text-blue-700 hover:text-blue-800"
+            >
               Create one
             </Link>
           </p>
