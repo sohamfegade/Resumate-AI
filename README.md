@@ -4,6 +4,10 @@
 
 ResuMate AI is a full-stack career development SaaS platform for resume extraction, transparent ATS quality evaluation, Google Gemini AI resume analysis, job description matching, skill gap planning, and A4 PDF resume building.
 
+### Live Deployment
+- **Frontend (Vercel)**: https://resumate-ai-client.vercel.app/
+- **Backend API (Render)**: https://resumate-ai-backend-w5yk.onrender.com/api/health
+
 ---
 
 ## Problem Statement

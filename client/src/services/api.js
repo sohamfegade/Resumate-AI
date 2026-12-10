@@ -4,7 +4,7 @@ const TOKEN_KEY = 'resumate_token';
 
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api',
-  timeout: 15000,
+  timeout: 60000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -63,7 +63,8 @@ export function extractApiError(error, fallbackMessage = 'Something went wrong. 
   }
   if (error.request) {
     return {
-      message: 'Unable to reach the server. Please confirm the backend API is running.',
+      message:
+        'Unable to reach the server. If the backend service is waking up, please wait a few seconds and try again.',
       errors: null,
       status: 0,
     };

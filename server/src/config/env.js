@@ -5,10 +5,16 @@ dotenv.config();
 const requiredInProduction = ['MONGODB_URI', 'JWT_SECRET'];
 
 const rawClientUrls = process.env.CLIENT_URL || 'http://localhost:5173';
-const allowedOrigins = rawClientUrls
+const parsedOrigins = rawClientUrls
   .split(',')
   .map((url) => url.trim().replace(/\/+$/, ''))
   .filter(Boolean);
+
+const PRODUCTION_ORIGINS = ['https://resumate-ai-client.vercel.app'];
+const allowedOrigins =
+  process.env.NODE_ENV === 'production'
+    ? [...new Set([...parsedOrigins, ...PRODUCTION_ORIGINS])]
+    : parsedOrigins;
 
 export const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
