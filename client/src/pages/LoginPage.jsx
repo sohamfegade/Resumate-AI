@@ -64,11 +64,10 @@ export function LoginPage() {
         <Card className="p-6 sm:p-8">
           {noticeMessage && !serverError && (
             <div
-              className={`mb-5 flex items-start gap-2.5 rounded-lg border p-3.5 text-sm ${
-                noticeType === 'success'
+              className={`mb-5 flex items-start gap-2.5 rounded-lg border p-3.5 text-sm ${noticeType === 'success'
                   ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
                   : 'border-blue-200 bg-blue-50 text-navy-900'
-              }`}
+                }`}
               role="status"
             >
               {noticeType === 'success' ? (
@@ -95,7 +94,7 @@ export function LoginPage() {
               label="Email address"
               type="email"
               autoComplete="email"
-              placeholder="you@company.com"
+              placeholder="Enter your Email"
               error={errors.email?.message}
               {...register('email', {
                 required: 'Email address is required',

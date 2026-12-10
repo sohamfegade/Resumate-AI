@@ -154,7 +154,7 @@ export function RegisterPage() {
               label="Email address"
               type="email"
               autoComplete="email"
-              placeholder="alex@company.com"
+              placeholder="Enter your Email"
               error={errors.email?.message}
               {...register('email', {
                 required: 'Email address is required',
