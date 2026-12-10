@@ -135,7 +135,7 @@ export function RegisterPage() {
               label="Full name"
               type="text"
               autoComplete="name"
-              placeholder="Alex Morgan"
+              placeholder="Enter your Name"
               error={errors.name?.message}
               {...register('name', {
                 required: 'Full name is required',
