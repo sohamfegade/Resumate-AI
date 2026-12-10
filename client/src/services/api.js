@@ -15,8 +15,12 @@ export function clearRegisteredOnDevice() {
   localStorage.removeItem(REGISTERED_FLAG_KEY);
 }
 
+const DEFAULT_API_BASE_URL = import.meta.env.PROD
+  ? 'https://resumate-ai-backend-w5yk.onrender.com/api'
+  : 'http://localhost:5000/api';
+
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL,
   timeout: 60000,
   headers: {
     'Content-Type': 'application/json',
