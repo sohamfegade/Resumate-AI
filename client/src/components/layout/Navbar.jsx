@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { hasRegisteredOnDevice } from '../../services/api';
+import { scrollToSection } from '../../utils/gsapConfig';
 import { Button } from '../common/Button';
 import { BrandLogo } from './BrandLogo';
 
@@ -18,6 +19,12 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const startHref = hasRegisteredOnDevice() ? '/login' : '/register';
 
+  const handleAnchorClick = (event, href) => {
+    event.preventDefault();
+    setMobileOpen(false);
+    scrollToSection(href);
+  };
+
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -28,6 +35,7 @@ export function Navbar() {
             <a
               key={item.href}
               href={item.href}
+              onClick={(e) => handleAnchorClick(e, item.href)}
               className="text-sm font-medium text-slate-600 transition-colors hover:text-navy-900"
             >
               {item.label}
@@ -76,7 +84,7 @@ export function Navbar() {
               <a
                 key={item.href}
                 href={item.href}
-                onClick={() => setMobileOpen(false)}
+                onClick={(e) => handleAnchorClick(e, item.href)}
                 className="rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-navy-900"
               >
                 {item.label}
@@ -110,4 +118,3 @@ export function Navbar() {
     </header>
   );
 }
-

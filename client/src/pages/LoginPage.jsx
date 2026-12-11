@@ -1,5 +1,5 @@
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Info } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '../components/common/Button';
@@ -8,13 +8,29 @@ import { Input } from '../components/common/Input';
 import { BrandLogo } from '../components/layout/BrandLogo';
 import { useAuth } from '../context/AuthContext';
 import { extractApiError } from '../services/api';
+import { gsap, prefersReducedMotion, useGSAP } from '../utils/gsapConfig';
 
 export function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const containerRef = useRef(null);
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState('');
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      gsap.from('.auth-reveal', {
+        y: 16,
+        opacity: 0,
+        duration: 0.45,
+        stagger: 0.08,
+        ease: 'power3.out',
+      });
+    },
+    { scope: containerRef }
+  );
 
   const redirectTo = location.state?.from?.pathname || '/dashboard';
   const noticeMessage = location.state?.notice || '';
@@ -47,9 +63,12 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center px-4 py-12 sm:px-6 lg:px-8">
+    <div
+      ref={containerRef}
+      className="min-h-screen bg-slate-50 flex flex-col justify-center px-4 py-12 sm:px-6 lg:px-8"
+    >
       <div className="mx-auto w-full max-w-md space-y-6">
-        <div className="text-center space-y-2">
+        <div className="auth-reveal text-center space-y-2">
           <div className="flex justify-center">
             <BrandLogo />
           </div>
@@ -61,7 +80,7 @@ export function LoginPage() {
           </p>
         </div>
 
-        <Card className="p-6 sm:p-8">
+        <Card className="auth-reveal p-6 sm:p-8">
           {noticeMessage && !serverError && (
             <div
               className={`mb-5 flex items-start gap-2.5 rounded-lg border p-3.5 text-sm ${noticeType === 'success'

@@ -6,13 +6,19 @@ import {
   Target,
   Wand2,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../components/common/Button';
 import { Footer } from '../components/layout/Footer';
 import { Navbar } from '../components/layout/Navbar';
 import { useAuth } from '../context/AuthContext';
 import { hasRegisteredOnDevice } from '../services/api';
+import {
+  gsap,
+  prefersReducedMotion,
+  SplitText,
+  useGSAP,
+} from '../utils/gsapConfig';
 
 const PILLARS = [
   {
@@ -81,6 +87,7 @@ const FAQS = [
 
 export function LandingPage() {
   const { isAuthenticated } = useAuth();
+  const pageRef = useRef(null);
   const [previewTab, setPreviewTab] = useState('audit');
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
   const hasAccount = hasRegisteredOnDevice();
@@ -94,8 +101,122 @@ export function LandingPage() {
   const analyzeState =
     !isAuthenticated && hasAccount ? { from: { pathname: '/dashboard/upload' } } : undefined;
 
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+
+      // Hero SplitText headline + staggered entrance
+      const splitHeadline = new SplitText('.hero-title', { type: 'words' });
+      const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+      heroTl
+        .from(splitHeadline.words, {
+          y: 18,
+          opacity: 0,
+          duration: 0.55,
+          stagger: 0.035,
+        })
+        .from(
+          '.hero-stagger',
+          {
+            y: 16,
+            opacity: 0,
+            duration: 0.5,
+            stagger: 0.08,
+          },
+          '-=0.3'
+        )
+        .from(
+          '.hero-preview-card',
+          {
+            y: 24,
+            opacity: 0,
+            duration: 0.65,
+          },
+          '-=0.4'
+        );
+
+      // ScrollTrigger section reveals
+      gsap.from('.pillar-card', {
+        y: 22,
+        opacity: 0,
+        duration: 0.55,
+        stagger: 0.1,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: '#features',
+          start: 'top 82%',
+          once: true,
+        },
+      });
+
+      gsap.from('.workflow-row', {
+        x: -16,
+        opacity: 0,
+        duration: 0.5,
+        stagger: 0.12,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: '#how-it-works',
+          start: 'top 82%',
+          once: true,
+        },
+      });
+
+      gsap.from('.audience-card', {
+        y: 22,
+        opacity: 0,
+        duration: 0.55,
+        stagger: 0.12,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: '#benefits',
+          start: 'top 84%',
+          once: true,
+        },
+      });
+
+      gsap.from('.faq-reveal', {
+        y: 20,
+        opacity: 0,
+        duration: 0.55,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: '#faq',
+          start: 'top 84%',
+          once: true,
+        },
+      });
+    },
+    { scope: pageRef }
+  );
+
+  // Smooth transition when toggling the workspace preview tabs
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+
+      gsap.fromTo(
+        '.preview-panel',
+        { opacity: 0, y: 8 },
+        { opacity: 1, y: 0, duration: 0.28, ease: 'power2.out' }
+      );
+
+      if (previewTab === 'audit') {
+        gsap.from('.audit-bar-fill', {
+          scaleX: 0,
+          transformOrigin: 'left center',
+          duration: 0.55,
+          stagger: 0.06,
+          ease: 'power3.out',
+        });
+      }
+    },
+    { scope: pageRef, dependencies: [previewTab] }
+  );
+
   return (
-    <div className="min-h-screen flex flex-col bg-white text-slate-900">
+    <div ref={pageRef} className="min-h-screen flex flex-col bg-white text-slate-900">
       <Navbar />
 
       <main className="flex-1">
@@ -104,15 +225,15 @@ export function LandingPage() {
           <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
             <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
               <div className="lg:col-span-6 space-y-6">
-                <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl leading-[1.12]">
+                <h1 className="hero-title text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl leading-[1.12]">
                   Build better resumes. Target the right roles.
                 </h1>
-                <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+                <p className="hero-stagger text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
                   ResuMate AI checks your resume structure, highlights real skill gaps against job
                   descriptions, and exports clean A4 PDFs—without fabricating your experience.
                 </p>
 
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                <div className="hero-stagger flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
                   <Link to={primaryHref}>
                     <Button variant="primary" size="lg" className="w-full sm:w-auto">
                       <span>Get Started</span>
@@ -126,13 +247,13 @@ export function LandingPage() {
                   </Link>
                 </div>
 
-                <p className="text-xs text-slate-500">
+                <p className="hero-stagger text-xs text-slate-500">
                   Supports PDF &amp; DOCX uploads · 3 ATS-friendly A4 templates · Free account setup
                 </p>
               </div>
 
-              {/* Quiet Interactive Workspace Preview */}
-              <div className="lg:col-span-6">
+              {/* Interactive Workspace Preview */}
+              <div className="hero-preview-card lg:col-span-6">
                 <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 sm:p-4">
                   <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-card">
                     <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2.5 bg-slate-50/60">
@@ -164,7 +285,7 @@ export function LandingPage() {
                     </div>
 
                     {previewTab === 'audit' ? (
-                      <div className="p-5 space-y-5">
+                      <div className="preview-panel p-5 space-y-5">
                         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                           <div>
                             <p className="text-xs text-slate-500">Resume Quality Score</p>
@@ -194,7 +315,7 @@ export function LandingPage() {
                               </div>
                               <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
                                 <div
-                                  className="h-full rounded-full bg-navy-900"
+                                  className="audit-bar-fill h-full rounded-full bg-navy-900"
                                   style={{ width: `${row.score}%` }}
                                 />
                               </div>
@@ -213,7 +334,7 @@ export function LandingPage() {
                         </div>
                       </div>
                     ) : (
-                      <div className="p-5 space-y-4">
+                      <div className="preview-panel p-5 space-y-4">
                         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                           <div>
                             <p className="text-xs text-slate-500">Full-Stack Engineer Role</p>
@@ -276,7 +397,7 @@ export function LandingPage() {
               {PILLARS.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <div key={item.title} className="space-y-3">
+                  <div key={item.title} className="pillar-card space-y-3">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-navy-900 shadow-xs">
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </div>
@@ -304,7 +425,7 @@ export function LandingPage() {
 
               <div className="lg:col-span-8 divide-y divide-slate-200 border-y border-slate-200">
                 {WORKFLOW_STEPS.map((step) => (
-                  <div key={step.number} className="py-5 flex items-start gap-5">
+                  <div key={step.number} className="workflow-row py-5 flex items-start gap-5">
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-navy-900 text-xs font-semibold text-white">
                       {step.number}
                     </span>
@@ -325,7 +446,7 @@ export function LandingPage() {
         <section id="benefits" className="py-16 sm:py-20 bg-slate-50/70 border-b border-slate-200/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              <div className="rounded-xl border border-slate-200 bg-white p-7">
+              <div className="audience-card rounded-xl border border-slate-200 bg-white p-7 transition-shadow duration-200 hover:shadow-card-hover">
                 <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
                   Students &amp; Freshers
                 </p>
@@ -338,7 +459,7 @@ export function LandingPage() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-7">
+              <div className="audience-card rounded-xl border border-slate-200 bg-white p-7 transition-shadow duration-200 hover:shadow-card-hover">
                 <p className="text-xs font-semibold uppercase tracking-wider text-navy-900">
                   Working Professionals
                 </p>
@@ -356,7 +477,7 @@ export function LandingPage() {
 
         {/* FAQ + Simple Closing CTA */}
         <section id="faq" className="py-16 sm:py-20 bg-white">
-          <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          <div className="faq-reveal mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
             <h2 className="text-2xl font-bold tracking-tight text-slate-900 text-center">
               Frequently asked questions
             </h2>

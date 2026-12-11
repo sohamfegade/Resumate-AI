@@ -1,12 +1,39 @@
+import { useRef } from 'react';
+import { gsap, prefersReducedMotion, useGSAP } from '../../utils/gsapConfig';
+
 export function AppLoader({ message = 'Loading ResuMate AI...' }) {
+  const containerRef = useRef(null);
+
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+
+      gsap.from('.loader-brand', {
+        opacity: 0,
+        y: 12,
+        scale: 0.96,
+        duration: 0.45,
+        ease: 'power3.out',
+      });
+
+      gsap.fromTo(
+        '.loader-check',
+        { strokeDasharray: 16, strokeDashoffset: 16 },
+        { strokeDashoffset: 0, duration: 0.5, delay: 0.15, ease: 'power2.out' }
+      );
+    },
+    { scope: containerRef }
+  );
+
   return (
     <div
+      ref={containerRef}
       className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-50 px-4"
       role="status"
       aria-live="polite"
       aria-label={message}
     >
-      <div className="flex flex-col items-center gap-4">
+      <div className="loader-brand flex flex-col items-center gap-4">
         <div className="flex items-center gap-3">
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -35,6 +62,7 @@ export function AppLoader({ message = 'Loading ResuMate AI...' }) {
             <rect x="15.5" y="23.2" width="6.5" height="1.8" rx="0.9" fill="#9FB3C8" />
             <circle cx="27.5" cy="27.5" r="6.5" fill="#2563EB" stroke="#102A43" strokeWidth="2" />
             <path
+              className="loader-check"
               d="M24.8 27.6L26.6 29.4L30.3 25.7"
               stroke="#FFFFFF"
               strokeWidth="2"

@@ -13,7 +13,7 @@ import {
   UploadCloud,
   Wand2,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Bar,
@@ -32,6 +32,7 @@ import { DashboardSkeleton } from '../components/common/Skeleton';
 import { useAuth } from '../context/AuthContext';
 import { getLatestImprovement, getMatchHistory } from '../services/matchService';
 import { listRecentAnalyses, listResumes } from '../services/resumeService';
+import { gsap, prefersReducedMotion, useGSAP } from '../utils/gsapConfig';
 
 const EMPTY_DIMENSION_PLACEHOLDERS = [
   { dimension: 'Summary', score: 0 },
@@ -79,11 +80,26 @@ function formatDate(dateValue) {
 
 export function DashboardPage() {
   const { user } = useAuth();
+  const dashRef = useRef(null);
   const [resumes, setResumes] = useState([]);
   const [recentAnalyses, setRecentAnalyses] = useState([]);
   const [recentMatches, setRecentMatches] = useState([]);
   const [latestImprovement, setLatestImprovement] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  useGSAP(
+    () => {
+      if (isLoading || prefersReducedMotion()) return;
+      gsap.from('.dash-animate', {
+        y: 14,
+        opacity: 0,
+        duration: 0.42,
+        stagger: 0.05,
+        ease: 'power3.out',
+      });
+    },
+    { scope: dashRef, dependencies: [isLoading] }
+  );
 
   useEffect(() => {
     let active = true;
@@ -142,7 +158,7 @@ export function DashboardPage() {
   const skillGap = latestMatch?.skillGapAnalysis || null;
 
   return (
-    <div className="space-y-6">
+    <div ref={dashRef} className="space-y-6">
       {/* Welcome Banner */}
       <Card className="p-6">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -190,7 +206,7 @@ export function DashboardPage() {
               <Link
                 key={action.to}
                 to={action.to}
-                className="group rounded-xl border border-slate-200/90 bg-white p-4 shadow-card transition-all duration-150 hover:border-navy-300 hover:shadow-card-hover"
+                className="dash-animate group rounded-xl border border-slate-200/90 bg-white p-4 shadow-card transition-all duration-150 hover:border-navy-300 hover:shadow-card-hover"
               >
                 <div className="flex items-start justify-between">
                   <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-navy-900 group-hover:bg-blue-50 group-hover:text-blue-700 transition-colors">
@@ -215,7 +231,7 @@ export function DashboardPage() {
         <>
           {/* KPI Summary Strip */}
           <section aria-label="Workspace metrics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Card className="p-5">
+            <Card className="dash-animate p-5">
               <p className="text-xs font-medium text-slate-500">Saved Resumes</p>
               <p className="mt-1.5 text-2xl font-bold text-slate-900">{resumes.length}</p>
               <p className="mt-1 text-xs text-slate-500">
@@ -225,7 +241,7 @@ export function DashboardPage() {
               </p>
             </Card>
 
-            <Card className="p-5">
+            <Card className="dash-animate p-5">
               <p className="text-xs font-medium text-slate-500">Total Resumes Analyzed</p>
               <p className="mt-1.5 text-2xl font-bold text-slate-900">{totalResumesAnalyzed}</p>
               <p className="mt-1 text-xs text-slate-500">
@@ -233,7 +249,7 @@ export function DashboardPage() {
               </p>
             </Card>
 
-            <Card className="p-5">
+            <Card className="dash-animate p-5">
               <p className="text-xs font-medium text-slate-500">Latest Resume Quality Score</p>
               <p className="mt-1.5 text-2xl font-bold text-navy-900">
                 {latestAnalysis ? `${latestAnalysis.overallScore} / 100` : '--'}
@@ -243,7 +259,7 @@ export function DashboardPage() {
               </p>
             </Card>
 
-            <Card className="p-5">
+            <Card className="dash-animate p-5">
               <p className="text-xs font-medium text-slate-500">Latest Job Compatibility Score</p>
               <p className="mt-1.5 text-2xl font-bold text-blue-700">
                 {latestMatch ? `${latestMatch.matchScore} / 100` : '--'}

@@ -1,7 +1,13 @@
 import { Link } from 'react-router-dom';
+import { scrollToSection } from '../../utils/gsapConfig';
 import { BrandLogo } from './BrandLogo';
 
 export function Footer() {
+  const handleAnchorClick = (event, href) => {
+    event.preventDefault();
+    scrollToSection(href);
+  };
+
   return (
     <footer className="border-t border-slate-200 bg-white">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -20,22 +26,38 @@ export function Footer() {
             </h3>
             <ul className="mt-3 space-y-2.5 text-sm text-slate-600">
               <li>
-                <a href="#features" className="hover:text-navy-900 transition-colors">
+                <a
+                  href="#features"
+                  onClick={(e) => handleAnchorClick(e, '#features')}
+                  className="hover:text-navy-900 transition-colors"
+                >
                   Features
                 </a>
               </li>
               <li>
-                <a href="#how-it-works" className="hover:text-navy-900 transition-colors">
+                <a
+                  href="#how-it-works"
+                  onClick={(e) => handleAnchorClick(e, '#how-it-works')}
+                  className="hover:text-navy-900 transition-colors"
+                >
                   How It Works
                 </a>
               </li>
               <li>
-                <a href="#benefits" className="hover:text-navy-900 transition-colors">
+                <a
+                  href="#benefits"
+                  onClick={(e) => handleAnchorClick(e, '#benefits')}
+                  className="hover:text-navy-900 transition-colors"
+                >
                   Students &amp; Professionals
                 </a>
               </li>
               <li>
-                <a href="#faq" className="hover:text-navy-900 transition-colors">
+                <a
+                  href="#faq"
+                  onClick={(e) => handleAnchorClick(e, '#faq')}
+                  className="hover:text-navy-900 transition-colors"
+                >
                   FAQ
                 </a>
               </li>
@@ -74,4 +96,3 @@ export function Footer() {
     </footer>
   );
 }
-
