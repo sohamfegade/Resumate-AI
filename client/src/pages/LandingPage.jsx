@@ -1,137 +1,87 @@
 import {
   ArrowRight,
-  Briefcase,
-  CheckCircle2,
+  Check,
   ChevronDown,
-  FileSearch,
-  GraduationCap,
-  Layers,
-  ShieldCheck,
-  SlidersHorizontal,
+  FileText,
   Target,
-  TrendingUp,
-  UploadCloud,
+  Wand2,
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
-import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
-import { Card } from '../components/common/Card';
 import { Footer } from '../components/layout/Footer';
 import { Navbar } from '../components/layout/Navbar';
 import { useAuth } from '../context/AuthContext';
 import { hasRegisteredOnDevice } from '../services/api';
 
-const PREVIEW_SCORES = [
-  { metric: 'ATS Format', score: 92 },
-  { metric: 'Keywords', score: 84 },
-  { metric: 'Impact', score: 79 },
-  { metric: 'Clarity', score: 88 },
-  { metric: 'Structure', score: 94 },
-];
-
-const FEATURES = [
+const PILLARS = [
   {
-    icon: FileSearch,
-    title: 'ATS Compatibility Diagnostics',
+    icon: FileText,
+    title: 'Clear resume diagnostics',
     description:
-      'Audit layout structure, section hierarchy, and parser readability against enterprise applicant tracking systems.',
+      'Audit formatting, section completeness, and bullet clarity with transparent rules and grounded AI feedback—no invented achievements.',
   },
   {
     icon: Target,
-    title: 'Job Description Matching',
+    title: 'Job-specific skill gaps',
     description:
-      'Compare any resume version against a target job posting to uncover missing skills, keyword gaps, and alignment score.',
+      'Compare your resume against any job description to spot missing capabilities, equivalent terminology, and practical project ideas.',
   },
   {
-    icon: TrendingUp,
-    title: 'Impact & Clarity Scoring',
+    icon: Wand2,
+    title: 'Clean A4 builder & PDF export',
     description:
-      'Evaluate bullet points for measurable outcomes, strong action verbs, and concise technical framing.',
-  },
-  {
-    icon: Layers,
-    title: 'Structured Resume Builder',
-    description:
-      'Draft and maintain clean, recruiter-friendly resumes with standardized typography and zero formatting drift.',
-  },
-  {
-    icon: SlidersHorizontal,
-    title: 'Role-Specific Version Control',
-    description:
-      'Organize tailored resume variants for distinct roles—from software engineering to product or analyst tracks.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Private Career Workspace',
-    description:
-      'Your documents, career history, and target roles remain isolated in your authenticated workspace.',
+      'Edit sections, choose from Modern, Minimal ATS, or Student templates, and download a crisp text-selectable A4 PDF.',
   },
 ];
 
-const HOW_IT_WORKS = [
+const WORKFLOW_STEPS = [
   {
-    step: '01',
-    icon: UploadCloud,
-    title: 'Upload or Draft Your Resume',
+    number: '1',
+    title: 'Upload a PDF/DOCX or start in the builder',
     description:
-      'Bring an existing PDF/DOCX resume into your workspace or structure a new draft in the Resume Builder.',
+      'Your resume is parsed in memory into structured sections—contact info, summary, experience, education, skills, and projects.',
   },
   {
-    step: '02',
-    icon: FileSearch,
-    title: 'Review Section-Level Diagnostics',
+    number: '2',
+    title: 'Inspect scores and compare against a target role',
     description:
-      'Inspect structured scoring across ATS formatting, keyword density, clarity, and quantifiable impact.',
+      'Review rule-based ATS checks alongside job description matching to see exactly what aligns and what needs work.',
   },
   {
-    step: '03',
-    icon: Briefcase,
-    title: 'Tailor for Target Opportunities',
+    number: '3',
+    title: 'Refine wording and export an A4 PDF',
     description:
-      'Match your resume against real job descriptions and apply prioritized improvements before submitting.',
+      'Review side-by-side rewrite suggestions, apply edits directly to your resume, and export a clean PDF ready to submit.',
   },
 ];
 
 const FAQS = [
   {
-    question: 'Who is ResuMate AI designed for?',
+    question: 'Who is ResuMate AI built for?',
     answer:
-      'ResuMate AI is built for university students, recent graduates, and experienced professionals who want structured, objective feedback on how their resume performs in modern hiring pipelines.',
+      'Students preparing for internships or graduate roles, career switchers aligning transferable skills, and experienced engineers or professionals tailoring resumes for specific openings.',
   },
   {
-    question: 'How does ResuMate AI differ from generic resume templates?',
+    question: 'Does the AI invent metrics or fake experience?',
     answer:
-      'Rather than focusing purely on decorative layouts, ResuMate AI evaluates content quality, ATS readability, and alignment with specific job descriptions so your experience is clearly communicated.',
+      'No. Rewrites and summaries are strictly grounded in the facts already present in your resume. Where numbers are missing, suggestions point out what to quantify rather than fabricating figures.',
   },
   {
-    question: 'Can I tailor different resume versions for different roles?',
+    question: 'Do your ATS or match scores guarantee interviews?',
     answer:
-      'Yes. Your workspace is structured around versioned resumes and dedicated job-matching reports so you can maintain distinct versions for separate career tracks.',
+      'No. Both scores are transparent, application-generated quality and keyword alignment assessments designed to guide your edits—not predictions of employer hiring decisions.',
   },
   {
-    question: 'Is my resume data secure?',
+    question: 'Can I delete my resumes or account anytime?',
     answer:
-      'All accounts use encrypted password hashing and token-authenticated API access. Your profile and career documents are accessible only inside your authenticated session.',
-  },
-  {
-    question: 'What is included in Phase 1 right now?',
-    answer:
-      'Phase 1 establishes your authenticated workspace, MongoDB-backed user profiles, dashboard architecture, and full page workflows for uploads, analysis, job matching, and resume building.',
+      'Yes. You can delete individual resumes (along with all linked analysis and match reports) or permanently delete your entire account from Profile Settings.',
   },
 ];
 
 export function LandingPage() {
   const { isAuthenticated } = useAuth();
+  const [previewTab, setPreviewTab] = useState('audit');
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
   const hasAccount = hasRegisteredOnDevice();
 
@@ -145,147 +95,164 @@ export function LandingPage() {
     !isAuthenticated && hasAccount ? { from: { pathname: '/dashboard/upload' } } : undefined;
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex flex-col bg-white text-slate-900">
       <Navbar />
 
       <main className="flex-1">
-        {/* Hero Section */}
-        <section className="bg-white border-b border-slate-200/80">
-          <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-            <div className="mx-auto max-w-3xl text-center">
-              <Badge variant="blue" className="mb-5">
-                Build Better Resumes. Unlock Better Opportunities.
-              </Badge>
-              <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl leading-[1.15]">
-                Precision resume intelligence for modern career growth.
-              </h1>
-              <p className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto">
-                ResuMate AI helps candidates audit ATS compatibility, benchmark bullet impact, and
-                align every application with real job requirements—in one calm, focused workspace.
-              </p>
+        {/* Clean Editorial Split Hero */}
+        <section className="border-b border-slate-200/80 bg-white">
+          <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+            <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+              <div className="lg:col-span-6 space-y-6">
+                <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-5xl leading-[1.12]">
+                  Build better resumes. Target the right roles.
+                </h1>
+                <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+                  ResuMate AI checks your resume structure, highlights real skill gaps against job
+                  descriptions, and exports clean A4 PDFs—without fabricating your experience.
+                </p>
 
-              <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-                <Link to={primaryHref} className="w-full sm:w-auto">
-                  <Button variant="primary" size="lg" className="w-full sm:w-auto">
-                    <span>Get Started</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Button>
-                </Link>
-                <Link to={analyzeHref} state={analyzeState} className="w-full sm:w-auto">
-                  <Button variant="secondary" size="lg" className="w-full sm:w-auto">
-                    <FileSearch className="h-4 w-4 text-navy-800" aria-hidden="true" />
-                    <span>Analyze My Resume</span>
-                  </Button>
-                </Link>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                  <Link to={primaryHref}>
+                    <Button variant="primary" size="lg" className="w-full sm:w-auto">
+                      <span>Get Started</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Button>
+                  </Link>
+                  <Link to={analyzeHref} state={analyzeState}>
+                    <Button variant="secondary" size="lg" className="w-full sm:w-auto">
+                      Analyze My Resume
+                    </Button>
+                  </Link>
+                </div>
+
+                <p className="text-xs text-slate-500">
+                  Supports PDF &amp; DOCX uploads · 3 ATS-friendly A4 templates · Free account setup
+                </p>
               </div>
 
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-xs font-medium text-slate-500">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-blue-700" aria-hidden="true" />
-                  ATS-friendly structure checks
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-blue-700" aria-hidden="true" />
-                  Role-targeted keyword matching
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-blue-700" aria-hidden="true" />
-                  Built for students &amp; professionals
-                </span>
-              </div>
-            </div>
-
-            {/* Product Preview Section */}
-            <div className="mt-14 mx-auto max-w-5xl">
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-2 sm:p-3 shadow-card-hover">
-                <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
-                  <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50/70 px-4 py-3">
-                    <div className="flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
-                      <span className="ml-2 text-xs font-medium text-slate-500">
-                        ResuMate AI Workspace — Interface Preview
-                      </span>
-                    </div>
-                    <Badge variant="navy">Sample Diagnostic View</Badge>
-                  </div>
-
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6">
-                    <div className="lg:col-span-5 flex flex-col justify-between rounded-xl border border-slate-200/90 bg-slate-50/60 p-5">
-                      <div>
-                        <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                          Overall Readiness Score
-                        </p>
-                        <div className="mt-2 flex items-baseline gap-2">
-                          <span className="text-4xl font-bold tracking-tight text-navy-900">87</span>
-                          <span className="text-sm font-medium text-slate-500">/ 100</span>
-                        </div>
-                        <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-                          Strong formatting and technical clarity. Add two quantified delivery
-                          metrics to strengthen senior-level impact.
-                        </p>
+              {/* Quiet Interactive Workspace Preview */}
+              <div className="lg:col-span-6">
+                <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 sm:p-4">
+                  <div className="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-card">
+                    <div className="flex items-center justify-between border-b border-slate-200 px-4 py-2.5 bg-slate-50/60">
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewTab('audit')}
+                          className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                            previewTab === 'audit'
+                              ? 'bg-navy-900 text-white'
+                              : 'text-slate-600 hover:bg-slate-200/60'
+                          }`}
+                        >
+                          Resume Audit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewTab('match')}
+                          className={`rounded-md px-3 py-1 text-xs font-medium transition-colors ${
+                            previewTab === 'match'
+                              ? 'bg-navy-900 text-white'
+                              : 'text-slate-600 hover:bg-slate-200/60'
+                          }`}
+                        >
+                          Job Match
+                        </button>
                       </div>
-
-                      <div className="mt-5 space-y-2.5 border-t border-slate-200 pt-4 text-xs">
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-600">Target Role Alignment</span>
-                          <span className="font-semibold text-navy-900">Full-Stack Engineer</span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-600">ATS Parser Checks</span>
-                          <span className="font-semibold text-emerald-700">11 / 12 Passed</span>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-slate-600">Keyword Coverage</span>
-                          <span className="font-semibold text-blue-700">84% Matched</span>
-                        </div>
-                      </div>
+                      <span className="text-[11px] font-medium text-slate-400">Workspace preview</span>
                     </div>
 
-                    <div className="lg:col-span-7 rounded-xl border border-slate-200/90 bg-white p-5">
-                      <div className="flex items-center justify-between mb-3">
-                        <div>
-                          <h3 className="text-sm font-semibold text-slate-900">
-                            Dimension Breakdown
-                          </h3>
-                          <p className="text-xs text-slate-500">
-                            Illustrative diagnostic metrics across key evaluation criteria
+                    {previewTab === 'audit' ? (
+                      <div className="p-5 space-y-5">
+                        <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                          <div>
+                            <p className="text-xs text-slate-500">Resume Quality Score</p>
+                            <p className="mt-0.5 text-2xl font-bold text-navy-900">
+                              84 <span className="text-sm font-normal text-slate-400">/ 100</span>
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-xs text-slate-500">ATS Formatting Rules</p>
+                            <p className="mt-0.5 text-sm font-semibold text-emerald-700">
+                              6 of 7 passed
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3 text-xs">
+                          {[
+                            { label: 'Summary', score: 82 },
+                            { label: 'Skills', score: 88 },
+                            { label: 'Experience', score: 85 },
+                            { label: 'Projects', score: 79 },
+                          ].map((row) => (
+                            <div key={row.label} className="space-y-1">
+                              <div className="flex justify-between text-slate-700">
+                                <span>{row.label}</span>
+                                <span className="font-semibold">{row.score}%</span>
+                              </div>
+                              <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                                <div
+                                  className="h-full rounded-full bg-navy-900"
+                                  style={{ width: `${row.score}%` }}
+                                />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 space-y-1.5 text-xs">
+                          <p className="font-semibold text-slate-800">Suggested Bullet Refinement</p>
+                          <p className="text-slate-500 line-through">
+                            Worked on backend APIs and improved response times.
+                          </p>
+                          <p className="text-slate-800 font-medium">
+                            Built Node.js REST endpoints and reduced median API latency by [X%].
                           </p>
                         </div>
                       </div>
-                      <div className="h-52 w-full">
-                        <ResponsiveContainer width="100%" height="100%">
-                          <BarChart
-                            data={PREVIEW_SCORES}
-                            margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
-                          >
-                            <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                            <XAxis
-                              dataKey="metric"
-                              tick={{ fill: '#475569', fontSize: 12 }}
-                              axisLine={{ stroke: '#E2E8F0' }}
-                              tickLine={false}
-                            />
-                            <YAxis
-                              domain={[0, 100]}
-                              tick={{ fill: '#64748B', fontSize: 11 }}
-                              axisLine={false}
-                              tickLine={false}
-                            />
-                            <Tooltip
-                              contentStyle={{
-                                backgroundColor: '#FFFFFF',
-                                borderColor: '#E2E8F0',
-                                borderRadius: '8px',
-                                fontSize: '12px',
-                              }}
-                            />
-                            <Bar dataKey="score" fill="#102A43" radius={[6, 6, 0, 0]} barSize={32} />
-                          </BarChart>
-                        </ResponsiveContainer>
+                    ) : (
+                      <div className="p-5 space-y-4">
+                        <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                          <div>
+                            <p className="text-xs text-slate-500">Full-Stack Engineer Role</p>
+                            <p className="mt-0.5 text-2xl font-bold text-blue-700">
+                              81 <span className="text-sm font-normal text-slate-400">/ 100</span>
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-xs text-slate-500">Keyword Coverage</p>
+                            <p className="mt-0.5 text-sm font-semibold text-slate-900">86% matched</p>
+                          </div>
+                        </div>
+
+                        <div className="space-y-2 text-xs">
+                          <p className="font-semibold text-slate-700">Matched Skills</p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {['JavaScript', 'TypeScript', 'React', 'Node.js', 'PostgreSQL', 'CI/CD'].map(
+                              (skill) => (
+                                <span
+                                  key={skill}
+                                  className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-medium text-emerald-800"
+                                >
+                                  <Check className="h-3 w-3" />
+                                  {skill}
+                                </span>
+                              )
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="rounded-lg border border-amber-200/80 bg-amber-50/60 p-3.5 text-xs space-y-1">
+                          <p className="font-semibold text-amber-900">Missing Skill: Docker</p>
+                          <p className="text-amber-800">
+                            Suggested project: Containerize an existing Node.js + PostgreSQL app with
+                            a multi-stage Dockerfile.
+                          </p>
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -293,76 +260,28 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Features Section */}
-        <section id="features" className="py-16 sm:py-20">
+        {/* Simple 3-Column Capabilities */}
+        <section id="features" className="py-16 sm:py-20 bg-slate-50/70 border-b border-slate-200/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
-                Capabilities
-              </p>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                Everything required to refine and target your resume
+            <div className="max-w-xl">
+              <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                Built around what hiring teams actually check
               </h2>
-              <p className="mt-3 text-base text-slate-600">
-                Built around the real criteria recruiters and automated screening systems evaluate.
+              <p className="mt-2.5 text-sm sm:text-base text-slate-600">
+                Practical tools for reviewing, tailoring, and exporting your resume without noise.
               </p>
             </div>
 
-            <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {FEATURES.map((feature) => {
-                const Icon = feature.icon;
-                return (
-                  <Card
-                    key={feature.title}
-                    className="transition-shadow duration-150 hover:shadow-card-hover"
-                  >
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-navy-900 border border-blue-100">
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    <h3 className="mt-4 text-base font-semibold text-slate-900">{feature.title}</h3>
-                    <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                      {feature.description}
-                    </p>
-                  </Card>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* How It Works Section */}
-        <section id="how-it-works" className="bg-white border-y border-slate-200/80 py-16 sm:py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
-                Workflow
-              </p>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                From raw draft to interview-ready application
-              </h2>
-              <p className="mt-3 text-base text-slate-600">
-                A clear three-step workflow designed to eliminate guesswork before you apply.
-              </p>
-            </div>
-
-            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-              {HOW_IT_WORKS.map((item) => {
+            <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
+              {PILLARS.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <div
-                    key={item.step}
-                    className="rounded-xl border border-slate-200 bg-slate-50/50 p-6"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold tracking-wider text-blue-700">
-                        STEP {item.step}
-                      </span>
-                      <Icon className="h-5 w-5 text-navy-800" aria-hidden="true" />
+                  <div key={item.title} className="space-y-3">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-navy-900 shadow-xs">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
                     </div>
-                    <h3 className="mt-4 text-base font-semibold text-slate-900">{item.title}</h3>
-                    <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                      {item.description}
-                    </p>
+                    <h3 className="text-base font-semibold text-slate-900">{item.title}</h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">{item.description}</p>
                   </div>
                 );
               })}
@@ -370,108 +289,79 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Benefits for Students and Professionals */}
-        <section id="benefits" className="py-16 sm:py-20">
+        {/* How It Works */}
+        <section id="how-it-works" className="py-16 sm:py-20 bg-white border-b border-slate-200/80">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
-                Who It Helps
-              </p>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                Tailored guidance at every career stage
-              </h2>
-            </div>
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start">
+              <div className="lg:col-span-4">
+                <h2 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                  How it works
+                </h2>
+                <p className="mt-2.5 text-sm sm:text-base text-slate-600">
+                  Go from a rough draft to a tailored, ATS-ready A4 PDF in three steps.
+                </p>
+              </div>
 
-            <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <Card className="p-7">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-navy-900 text-white">
-                    <GraduationCap className="h-5 w-5" aria-hidden="true" />
+              <div className="lg:col-span-8 divide-y divide-slate-200 border-y border-slate-200">
+                {WORKFLOW_STEPS.map((step) => (
+                  <div key={step.number} className="py-5 flex items-start gap-5">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-navy-900 text-xs font-semibold text-white">
+                      {step.number}
+                    </span>
+                    <div>
+                      <h3 className="text-base font-semibold text-slate-900">{step.title}</h3>
+                      <p className="mt-1 text-sm text-slate-600 leading-relaxed">
+                        {step.description}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h3 className="text-lg font-semibold text-slate-900">
-                      For Students &amp; Early-Career Candidates
-                    </h3>
-                    <p className="text-xs text-slate-500">Internships, co-ops, and graduate roles</p>
-                  </div>
-                </div>
-                <ul className="mt-5 space-y-3 text-sm text-slate-600">
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-blue-700 shrink-0 mt-0.5" />
-                    <span>
-                      Translate academic coursework, capstones, and labs into clear achievement
-                      statements.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-blue-700 shrink-0 mt-0.5" />
-                    <span>
-                      Catch formatting mistakes that break automated campus and enterprise ATS
-                      parsers.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-blue-700 shrink-0 mt-0.5" />
-                    <span>
-                      Identify missing foundational keywords before submitting internship
-                      applications.
-                    </span>
-                  </li>
-                </ul>
-              </Card>
-
-              <Card className="p-7">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-700 text-white">
-                    <Briefcase className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-semibold text-slate-900">
-                      For Experienced Professionals
-                    </h3>
-                    <p className="text-xs text-slate-500">
-                      Senior roles, leadership tracks, and career pivots
-                    </p>
-                  </div>
-                </div>
-                <ul className="mt-5 space-y-3 text-sm text-slate-600">
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-blue-700 shrink-0 mt-0.5" />
-                    <span>
-                      Highlight measurable business outcomes, ownership scope, and cross-functional
-                      impact.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-blue-700 shrink-0 mt-0.5" />
-                    <span>
-                      Benchmark resume alignment quickly against specific senior job descriptions.
-                    </span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 text-blue-700 shrink-0 mt-0.5" />
-                    <span>
-                      Maintain clean, role-tailored versions for multiple target positions in one
-                      place.
-                    </span>
-                  </li>
-                </ul>
-              </Card>
+                ))}
+              </div>
             </div>
           </div>
         </section>
 
-        {/* FAQ Section */}
-        <section id="faq" className="bg-white border-t border-slate-200/80 py-16 sm:py-20">
-          <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center">
-              <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">FAQ</p>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-                Common questions
-              </h2>
-            </div>
+        {/* Students & Professionals */}
+        <section id="benefits" className="py-16 sm:py-20 bg-slate-50/70 border-b border-slate-200/80">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="rounded-xl border border-slate-200 bg-white p-7">
+                <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
+                  Students &amp; Freshers
+                </p>
+                <h3 className="mt-2 text-lg font-semibold text-slate-900">
+                  Present projects and academics clearly
+                </h3>
+                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                  Use the Student / Fresher A4 template to lead with education, GPA, and technical
+                  projects while spotting missing internship keywords early.
+                </p>
+              </div>
 
-            <div className="mt-10 divide-y divide-slate-200 border border-slate-200 rounded-xl bg-white">
+              <div className="rounded-xl border border-slate-200 bg-white p-7">
+                <p className="text-xs font-semibold uppercase tracking-wider text-navy-900">
+                  Working Professionals
+                </p>
+                <h3 className="mt-2 text-lg font-semibold text-slate-900">
+                  Tailor fast for every application
+                </h3>
+                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                  Compare different job descriptions side by side, refine impact bullets without
+                  invented metrics, and keep role-specific resume versions organized.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ + Simple Closing CTA */}
+        <section id="faq" className="py-16 sm:py-20 bg-white">
+          <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900 text-center">
+              Frequently asked questions
+            </h2>
+
+            <div className="mt-8 divide-y divide-slate-200 border border-slate-200 rounded-xl bg-white">
               {FAQS.map((faq, index) => {
                 const isOpen = openFaqIndex === index;
                 return (
@@ -498,14 +388,11 @@ export function LandingPage() {
               })}
             </div>
 
-            <div className="mt-12 rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center">
+            <div className="mt-14 text-center space-y-4">
               <h3 className="text-xl font-bold text-slate-900">
-                Ready to structure your next career move?
+                Ready to review your resume?
               </h3>
-              <p className="mt-2 text-sm text-slate-600">
-                Create your ResuMate AI workspace in under a minute.
-              </p>
-              <div className="mt-5 flex flex-col sm:flex-row justify-center gap-3">
+              <div className="flex flex-col sm:flex-row justify-center gap-3">
                 <Link to={primaryHref}>
                   <Button variant="primary" size="lg">
                     Get Started
@@ -526,4 +413,3 @@ export function LandingPage() {
     </div>
   );
 }
-
