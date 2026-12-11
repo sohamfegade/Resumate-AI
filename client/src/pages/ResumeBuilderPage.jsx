@@ -13,7 +13,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ResumeHtmlPreview } from '../components/builder/ResumeHtmlPreview';
 import { ResumePdfDocument } from '../components/builder/ResumePdfDocument';
-import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
 import { Card, CardHeader } from '../components/common/Card';
 import { Input } from '../components/common/Input';
@@ -1071,15 +1070,12 @@ export function ResumeBuilderPage() {
         {/* Right: Responsive A4 Preview / PDF Preview */}
         <div className="xl:col-span-7 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                {previewMode === 'pdf' ? 'A4 PDF Export Preview' : 'Live A4 Document Preview'}
-              </span>
-              <Badge variant="navy">
-                {TEMPLATES.find((t) => t.id === template)?.name}
-              </Badge>
-            </div>
-            <span className="text-xs text-slate-500">A4 (210 × 297 mm) • ATS-Readable</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              {previewMode === 'pdf' ? 'A4 PDF Export Preview' : 'Live A4 Document Preview'}
+            </span>
+            <span className="text-xs text-slate-500">
+              {TEMPLATES.find((t) => t.id === template)?.name} · A4 (210 × 297 mm)
+            </span>
           </div>
 
           {previewMode === 'pdf' && pdfPreviewUrl ? (

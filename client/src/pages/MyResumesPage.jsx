@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
 import { Card } from '../components/common/Card';
 import { ConfirmModal } from '../components/common/ConfirmModal';
@@ -209,14 +208,22 @@ export function MyResumesPage() {
                       <FileText className="h-5 w-5" aria-hidden="true" />
                     </div>
                     <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex flex-wrap items-baseline gap-2.5">
                         <h3 className="text-base font-semibold text-slate-900 truncate">
                           {resume.title}
                         </h3>
-                        <Badge variant={latestScore != null ? 'emerald' : 'neutral'}>
-                          {latestScore != null ? `Score ${latestScore}/100` : 'Not Analyzed'}
-                        </Badge>
-                        {resume.targetRole && <Badge variant="blue">{resume.targetRole}</Badge>}
+                        <span
+                          className={`text-xs font-semibold ${
+                            latestScore != null ? 'text-emerald-700' : 'text-slate-400'
+                          }`}
+                        >
+                          {latestScore != null ? `Score ${latestScore}/100` : 'Not analyzed'}
+                        </span>
+                        {resume.targetRole && (
+                          <span className="text-xs font-medium text-blue-700">
+                            · {resume.targetRole}
+                          </span>
+                        )}
                       </div>
                       <p className="text-xs text-slate-500">
                         {resume.fileType === 'builder' ? 'Builder Draft' : resume.fileName} •{' '}

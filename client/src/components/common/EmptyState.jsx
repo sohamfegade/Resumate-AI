@@ -1,10 +1,7 @@
-import { Badge } from './Badge';
-
 export function EmptyState({
   icon: Icon,
   title,
   description,
-  badgeText,
   action,
   compact = false,
 }) {
@@ -19,15 +16,9 @@ export function EmptyState({
           <Icon className="h-5 w-5" aria-hidden="true" />
         </div>
       )}
-      {badgeText && (
-        <Badge variant="neutral" className="mb-2.5">
-          {badgeText}
-        </Badge>
-      )}
       <h3 className="text-sm font-semibold text-slate-900">{title}</h3>
       <p className="mt-1 max-w-md text-sm text-slate-500 leading-relaxed">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
 }
-

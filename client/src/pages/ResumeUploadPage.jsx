@@ -11,7 +11,6 @@ import {
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
-import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
 import { Card, CardHeader } from '../components/common/Card';
 import { Input } from '../components/common/Input';
@@ -174,8 +173,7 @@ export function ResumeUploadPage() {
       <Card>
         <CardHeader
           title="Upload Resume"
-          subtitle="Import a text-based PDF or DOCX resume to extract structured sections and run ATS + AI analysis."
-          action={<Badge variant="blue">PDF &amp; DOCX • Max 5 MB</Badge>}
+          subtitle="Import a text-based PDF or DOCX resume (up to 5 MB) to extract structured sections and run ATS + AI analysis."
         />
 
         <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-5" noValidate>

@@ -24,7 +24,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
 import { Card, CardHeader } from '../components/common/Card';
 import { EmptyState } from '../components/common/EmptyState';
@@ -163,14 +162,14 @@ export function DashboardPage() {
       <Card className="p-6">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-baseline gap-2.5">
               <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
                 Welcome back, {firstName}
               </h2>
-              {targetRole ? (
-                <Badge variant="blue">Target: {targetRole}</Badge>
-              ) : (
-                <Badge variant="neutral">Profile setup available</Badge>
+              {targetRole && (
+                <span className="text-xs font-medium text-blue-700">
+                  Target: {targetRole}
+                </span>
               )}
             </div>
             <p className="text-sm text-slate-600 max-w-2xl">
@@ -302,9 +301,11 @@ export function DashboardPage() {
                             {resume.fileType?.toUpperCase()} • {formatDate(resume.updatedAt || resume.createdAt)}
                           </p>
                         </div>
-                        <div className="flex items-center gap-2 shrink-0">
+                        <div className="flex items-center gap-2.5 shrink-0">
                           {resume.latestAnalysis?.overallScore != null && (
-                            <Badge variant="emerald">{resume.latestAnalysis.overallScore}/100</Badge>
+                            <span className="text-xs font-semibold text-emerald-700 tabular-nums">
+                              {resume.latestAnalysis.overallScore}/100
+                            </span>
                           )}
                           <Link to={`/dashboard/builder?resumeId=${resume._id}`}>
                             <Button variant="secondary" size="sm">
@@ -345,9 +346,7 @@ export function DashboardPage() {
                     >
                       Open Full Report
                     </Link>
-                  ) : (
-                    <Badge variant="neutral">Empty State</Badge>
-                  )
+                  ) : null
                 }
               />
 
@@ -424,7 +423,9 @@ export function DashboardPage() {
                             {formatDate(item.createdAt)} • ATS {item.atsEvaluation?.score ?? '--'}/100
                           </p>
                         </div>
-                        <Badge variant="blue">{item.overallScore} / 100</Badge>
+                        <span className="text-xs font-semibold text-blue-700 tabular-nums shrink-0">
+                          {item.overallScore} / 100
+                        </span>
                       </Link>
                     ))}
                   </div>
@@ -461,15 +462,17 @@ export function DashboardPage() {
                         <p className="text-sm font-semibold text-slate-900">
                           {latestImprovement.resume?.title || 'Improved Resume'}
                         </p>
-                        <Badge
-                          variant={
-                            latestImprovement.appliedSections?.length > 0 ? 'emerald' : 'blue'
-                          }
+                        <span
+                          className={`text-xs font-medium ${
+                            latestImprovement.appliedSections?.length > 0
+                              ? 'text-emerald-700'
+                              : 'text-blue-700'
+                          }`}
                         >
                           {latestImprovement.appliedSections?.length > 0
                             ? `${latestImprovement.appliedSections.length} section(s) applied`
                             : 'Ready to apply'}
-                        </Badge>
+                        </span>
                       </div>
                       {latestImprovement.summaryImprovement?.improved && (
                         <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed">
@@ -524,9 +527,7 @@ export function DashboardPage() {
                     >
                       Open Match Report
                     </Link>
-                  ) : (
-                    <Badge variant="neutral">Empty State</Badge>
-                  )
+                  ) : null
                 }
               />
 
@@ -571,9 +572,13 @@ export function DashboardPage() {
                               <p className="text-xs font-semibold text-slate-900">{item.skill}</p>
                               <p className="text-xs text-slate-600 truncate">{item.whatToLearn}</p>
                             </div>
-                            <Badge variant={item.priority === 'high' ? 'amber' : 'blue'}>
+                            <span
+                              className={`text-xs font-semibold capitalize shrink-0 ${
+                                item.priority === 'high' ? 'text-amber-700' : 'text-blue-700'
+                              }`}
+                            >
                               {item.priority}
-                            </Badge>
+                            </span>
                           </div>
                         ))}
                       </div>

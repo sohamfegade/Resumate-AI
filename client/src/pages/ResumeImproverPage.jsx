@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
 import { Card, CardHeader } from '../components/common/Card';
 import { EmptyState } from '../components/common/EmptyState';
@@ -159,7 +158,6 @@ export function ResumeImproverPage() {
         <CardHeader
           title="AI Resume Improvement"
           subtitle="Side-by-side refinements for your summary, experience, projects, and skills"
-          action={<Badge variant="blue">Fact-Grounded Rewrites</Badge>}
         />
 
         <div className="flex items-start gap-2.5 rounded-lg border border-blue-200/80 bg-blue-50/70 p-3.5 text-xs text-navy-900">
@@ -290,7 +288,9 @@ export function ResumeImproverPage() {
               subtitle={improvement.summaryImprovement?.rationale || 'Clearer positioning and value proposition'}
               action={
                 <div className="flex items-center gap-2">
-                  {appliedSet.has('summary') && <Badge variant="emerald">Applied</Badge>}
+                  {appliedSet.has('summary') && (
+                    <span className="text-xs font-semibold text-emerald-700">Applied</span>
+                  )}
                   <Button
                     variant="secondary"
                     size="sm"
@@ -349,7 +349,9 @@ export function ResumeImproverPage() {
               subtitle="Stronger action verbs and impact framing grounded in your original roles"
               action={
                 <div className="flex items-center gap-2">
-                  {appliedSet.has('experience') && <Badge variant="emerald">Applied</Badge>}
+                  {appliedSet.has('experience') && (
+                    <span className="text-xs font-semibold text-emerald-700">Applied</span>
+                  )}
                   {(improvement.experienceImprovements || []).length > 0 && (
                     <>
                       <Button
@@ -436,7 +438,9 @@ export function ResumeImproverPage() {
               subtitle="Highlight architecture, technologies used, and outcomes clearly"
               action={
                 <div className="flex items-center gap-2">
-                  {appliedSet.has('projects') && <Badge variant="emerald">Applied</Badge>}
+                  {appliedSet.has('projects') && (
+                    <span className="text-xs font-semibold text-emerald-700">Applied</span>
+                  )}
                   {(improvement.projectImprovements || []).length > 0 && (
                     <>
                       <Button
@@ -522,7 +526,9 @@ export function ResumeImproverPage() {
               subtitle={improvement.skillsImprovement?.rationale || 'Standardized grouping and terminology'}
               action={
                 <div className="flex items-center gap-2">
-                  {appliedSet.has('skills') && <Badge variant="emerald">Applied</Badge>}
+                  {appliedSet.has('skills') && (
+                    <span className="text-xs font-semibold text-emerald-700">Applied</span>
+                  )}
                   <Button
                     variant="secondary"
                     size="sm"
@@ -565,9 +571,12 @@ export function ResumeImproverPage() {
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {(improvement.skillsImprovement?.original || []).length > 0 ? (
                     improvement.skillsImprovement.original.map((skill) => (
-                      <Badge key={skill} variant="neutral">
+                      <span
+                        key={skill}
+                        className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700"
+                      >
                         {skill}
-                      </Badge>
+                      </span>
                     ))
                   ) : (
                     <span className="text-xs text-slate-500">None detected</span>
@@ -582,9 +591,12 @@ export function ResumeImproverPage() {
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {(improvement.skillsImprovement?.improved || []).length > 0 ? (
                     improvement.skillsImprovement.improved.map((skill) => (
-                      <Badge key={skill} variant="blue">
+                      <span
+                        key={skill}
+                        className="rounded-md border border-blue-200 bg-white px-2.5 py-1 text-xs font-medium text-navy-900"
+                      >
                         {skill}
-                      </Badge>
+                      </span>
                     ))
                   ) : (
                     <span className="text-xs text-slate-500">None returned</span>

@@ -27,7 +27,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
 import { Card, CardHeader } from '../components/common/Card';
 import { EmptyState } from '../components/common/EmptyState';
@@ -378,14 +377,28 @@ export function JobMatcherPage() {
             <Card className="space-y-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-baseline gap-2">
                     <h2 className="text-lg font-bold text-slate-900">
                       {activeReport.jobDescription?.title || 'Target Position'}
                     </h2>
                     {activeReport.jobDescription?.company && (
-                      <Badge variant="navy">{activeReport.jobDescription.company}</Badge>
+                      <span className="text-xs font-medium text-slate-600">
+                        · {activeReport.jobDescription.company}
+                      </span>
                     )}
-                    {scoreBadge && <Badge variant={scoreBadge.variant}>{scoreBadge.label}</Badge>}
+                    {scoreBadge && (
+                      <span
+                        className={`text-xs font-semibold ${
+                          scoreBadge.variant === 'emerald'
+                            ? 'text-emerald-700'
+                            : scoreBadge.variant === 'blue'
+                            ? 'text-blue-700'
+                            : 'text-amber-700'
+                        }`}
+                      >
+                        · {scoreBadge.label}
+                      </span>
+                    )}
                   </div>
                   <p className="mt-1 text-xs text-slate-500">
                     Matched against <span className="font-medium text-slate-700">{activeReport.resume?.title}</span>{' '}
@@ -503,15 +516,22 @@ export function JobMatcherPage() {
               <CardHeader
                 title="Matching Skills &amp; Keywords"
                 subtitle="Includes equivalent terminology normalized across resume &amp; job posting"
-                action={<Badge variant="emerald">{activeReport.matchingSkills?.length || 0} Matched</Badge>}
+                action={
+                  <span className="text-xs font-semibold text-emerald-700">
+                    {activeReport.matchingSkills?.length || 0} Matched
+                  </span>
+                }
               />
               <div className="mt-4 flex flex-wrap gap-2">
                 {(activeReport.matchingSkills || []).length > 0 ? (
                   activeReport.matchingSkills.map((skill) => (
-                    <Badge key={skill} variant="emerald">
+                    <span
+                      key={skill}
+                      className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50/70 px-2.5 py-1 text-xs font-medium text-emerald-800"
+                    >
                       <CheckCircle2 className="h-3 w-3" />
                       <span>{skill}</span>
-                    </Badge>
+                    </span>
                   ))
                 ) : (
                   <p className="text-xs text-slate-500">
@@ -525,15 +545,22 @@ export function JobMatcherPage() {
               <CardHeader
                 title="Missing Skills &amp; Keywords"
                 subtitle="Capabilities requested in the job posting not yet evidenced"
-                action={<Badge variant="amber">{activeReport.missingSkills?.length || 0} Missing</Badge>}
+                action={
+                  <span className="text-xs font-semibold text-amber-700">
+                    {activeReport.missingSkills?.length || 0} Missing
+                  </span>
+                }
               />
               <div className="mt-4 flex flex-wrap gap-2">
                 {(activeReport.missingSkills || []).length > 0 ? (
                   activeReport.missingSkills.map((skill) => (
-                    <Badge key={skill} variant="amber">
+                    <span
+                      key={skill}
+                      className="inline-flex items-center gap-1 rounded-md border border-amber-200 bg-amber-50/70 px-2.5 py-1 text-xs font-medium text-amber-900"
+                    >
                       <XCircle className="h-3 w-3" />
                       <span>{skill}</span>
-                    </Badge>
+                    </span>
                   ))
                 ) : (
                   <p className="text-xs text-slate-500">
@@ -584,19 +611,21 @@ export function JobMatcherPage() {
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <h4 className="text-sm font-semibold text-slate-900">{item.skill}</h4>
-                          <div className="flex items-center gap-2">
-                            <Badge variant="neutral">{item.importance}</Badge>
-                            <Badge
-                              variant={
+                          <div className="flex items-center gap-3 text-xs">
+                            <span className="capitalize font-medium text-slate-500">
+                              {item.importance}
+                            </span>
+                            <span
+                              className={`capitalize font-semibold ${
                                 item.priority === 'high'
-                                  ? 'amber'
+                                  ? 'text-amber-700'
                                   : item.priority === 'medium'
-                                  ? 'blue'
-                                  : 'neutral'
-                              }
+                                  ? 'text-blue-700'
+                                  : 'text-slate-500'
+                              }`}
                             >
                               {item.priority} priority
-                            </Badge>
+                            </span>
                           </div>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -661,9 +690,12 @@ export function JobMatcherPage() {
                 <div className="flex flex-wrap gap-2">
                   {(gap.existingSkills || []).length > 0 ? (
                     gap.existingSkills.map((skill) => (
-                      <Badge key={skill} variant="navy">
+                      <span
+                        key={skill}
+                        className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-800"
+                      >
                         {skill}
-                      </Badge>
+                      </span>
                     ))
                   ) : (
                     <p className="text-xs text-slate-500">No skills extracted from resume.</p>
@@ -675,9 +707,12 @@ export function JobMatcherPage() {
                 <div className="flex flex-wrap gap-2">
                   {(gap.recommendedSkills || []).length > 0 ? (
                     gap.recommendedSkills.map((skill) => (
-                      <Badge key={skill} variant="blue">
+                      <span
+                        key={skill}
+                        className="rounded-md border border-blue-200 bg-blue-50/60 px-2.5 py-1 text-xs font-medium text-navy-900"
+                      >
                         {skill}
-                      </Badge>
+                      </span>
                     ))
                   ) : (
                     <p className="text-xs text-slate-500">No additional skills recommended.</p>
@@ -702,17 +737,17 @@ export function JobMatcherPage() {
                         <p className="text-sm font-semibold text-slate-900">
                           {exp.role || `Role ${idx + 1}`}
                         </p>
-                        <Badge
-                          variant={
+                        <span
+                          className={`text-xs font-semibold capitalize ${
                             exp.relevance === 'high'
-                              ? 'emerald'
+                              ? 'text-emerald-700'
                               : exp.relevance === 'medium'
-                              ? 'blue'
-                              : 'neutral'
-                          }
+                              ? 'text-blue-700'
+                              : 'text-slate-500'
+                          }`}
                         >
                           {exp.relevance} relevance
-                        </Badge>
+                        </span>
                       </div>
                       <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
                         {exp.explanation}
@@ -752,9 +787,13 @@ export function JobMatcherPage() {
                           <span className="text-xs font-semibold text-slate-900">
                             {proj.projectName || `Project ${idx + 1}`}
                           </span>
-                          <Badge variant={proj.relevance === 'high' ? 'emerald' : 'blue'}>
+                          <span
+                            className={`text-xs font-semibold capitalize ${
+                              proj.relevance === 'high' ? 'text-emerald-700' : 'text-blue-700'
+                            }`}
+                          >
                             {proj.relevance}
-                          </Badge>
+                          </span>
                         </div>
                         <p className="mt-1 text-xs text-slate-600">{proj.explanation}</p>
                       </div>
@@ -830,9 +869,9 @@ export function JobMatcherPage() {
                       {rep.resume?.title}
                     </p>
                   </div>
-                  <Badge variant={getScoreBadge(rep.matchScore).variant}>
+                  <span className="text-sm font-bold text-navy-900 tabular-nums shrink-0">
                     {rep.matchScore} / 100
-                  </Badge>
+                  </span>
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="rounded-lg bg-white border border-slate-200 p-2.5">
@@ -900,16 +939,18 @@ export function JobMatcherPage() {
                   className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="min-w-0 space-y-0.5">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-baseline gap-2">
                       <p className="text-sm font-semibold text-slate-900 truncate">
                         {item.jobDescription?.title || 'Target Position'}
                       </p>
                       {item.jobDescription?.company && (
-                        <Badge variant="neutral">{item.jobDescription.company}</Badge>
+                        <span className="text-xs text-slate-500">
+                          · {item.jobDescription.company}
+                        </span>
                       )}
-                      <Badge variant={getScoreBadge(item.matchScore).variant}>
-                        {item.matchScore} / 100
-                      </Badge>
+                      <span className="text-xs font-semibold text-blue-700 tabular-nums">
+                        · {item.matchScore} / 100
+                      </span>
                     </div>
                     <p className="text-xs text-slate-500">
                       Resume: {item.resume?.title || 'Resume'} • Coverage{' '}

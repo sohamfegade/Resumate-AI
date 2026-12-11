@@ -25,7 +25,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
 import { Card, CardHeader } from '../components/common/Card';
 import { EmptyState } from '../components/common/EmptyState';
@@ -347,7 +346,19 @@ export function ResumeAnalysisPage() {
                   <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                     Overall Quality Score
                   </p>
-                  {overallBadge && <Badge variant={overallBadge.variant}>{overallBadge.label}</Badge>}
+                  {overallBadge && (
+                    <span
+                      className={`text-xs font-semibold ${
+                        overallBadge.variant === 'emerald'
+                          ? 'text-emerald-700'
+                          : overallBadge.variant === 'blue'
+                          ? 'text-blue-700'
+                          : 'text-amber-700'
+                      }`}
+                    >
+                      {overallBadge.label}
+                    </span>
+                  )}
                 </div>
                 <div className="mt-3 flex items-baseline gap-2">
                   <span className="text-4xl font-bold tracking-tight text-navy-900">
@@ -490,9 +501,12 @@ export function ResumeAnalysisPage() {
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {analysis.missingKeywords.map((kw) => (
-                        <Badge key={kw} variant="blue">
+                        <span
+                          key={kw}
+                          className="rounded-md border border-blue-200 bg-blue-50/70 px-2 py-0.5 text-xs font-medium text-navy-900"
+                        >
                           {kw}
-                        </Badge>
+                        </span>
                       ))}
                     </div>
                   </div>
@@ -602,9 +616,9 @@ export function ResumeAnalysisPage() {
               subtitle="Deterministic checks across headings, contact info, readability, bullets, keywords, and consistency"
               action={
                 atsBadge && (
-                  <Badge variant={atsBadge.variant}>
+                  <span className="text-xs font-semibold text-navy-900 tabular-nums">
                     Assessment Score: {analysis.atsEvaluation?.score}/100
-                  </Badge>
+                  </span>
                 )
               }
             />
@@ -636,18 +650,17 @@ export function ResumeAnalysisPage() {
                       <p className="text-xs text-slate-500 mt-0.5">{check.detail}</p>
                     </div>
                   </div>
-                  <Badge
-                    variant={
+                  <span
+                    className={`shrink-0 self-start sm:self-center text-xs font-semibold tabular-nums ${
                       check.status === 'pass'
-                        ? 'emerald'
+                        ? 'text-emerald-700'
                         : check.status === 'warning'
-                        ? 'amber'
-                        : 'neutral'
-                    }
-                    className="shrink-0 self-start sm:self-center"
+                        ? 'text-amber-700'
+                        : 'text-slate-500'
+                    }`}
                   >
                     {check.score} / {check.maxScore} pts
-                  </Badge>
+                  </span>
                 </div>
               ))}
             </div>
@@ -670,9 +683,13 @@ export function ResumeAnalysisPage() {
                       className="py-3 flex flex-wrap items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-3">
-                        <Badge variant={isCurrent ? 'blue' : 'neutral'}>
+                        <span
+                          className={`text-xs font-semibold ${
+                            isCurrent ? 'text-blue-700' : 'text-slate-400'
+                          }`}
+                        >
                           {isCurrent ? 'Current' : 'Snapshot'}
-                        </Badge>
+                        </span>
                         <div>
                           <p className="text-sm font-medium text-slate-900">
                             Overall {item.overallScore}/100 • ATS Assessment{' '}
