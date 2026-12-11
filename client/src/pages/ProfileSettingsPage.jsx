@@ -2,7 +2,6 @@ import { AlertCircle, CheckCircle2, Plus, ShieldAlert, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
-import { Badge } from '../components/common/Badge';
 import { Button } from '../components/common/Button';
 import { Card, CardHeader } from '../components/common/Card';
 import { ConfirmModal } from '../components/common/ConfirmModal';
@@ -98,7 +97,7 @@ export function ProfileSettingsPage() {
           skills,
         },
       });
-      setStatusMessage('Your profile changes have been saved to MongoDB.');
+      setStatusMessage('Your profile changes have been saved.');
       showToast({
         title: 'Profile Updated',
         message: 'Your career profile settings were saved.',
@@ -146,7 +145,6 @@ export function ProfileSettingsPage() {
         <CardHeader
           title="Career Profile &amp; Account Details"
           subtitle="Keep your career goals and contact information up to date."
-          action={<Badge variant="emerald">Synced with MongoDB</Badge>}
         />
 
         {statusMessage && (
@@ -380,7 +378,7 @@ export function ProfileSettingsPage() {
       <ConfirmModal
         isOpen={showDeleteModal}
         title="Permanently delete your account?"
-        description="All resumes, analysis reports, job match reports, and account details will be permanently deleted from MongoDB."
+        description="All resumes, analysis reports, job match reports, and account details will be permanently deleted."
         confirmLabel="Permanently Delete Account"
         isLoading={isDeletingAccount}
         onConfirm={handleConfirmAccountDelete}
